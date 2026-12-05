@@ -1,98 +1,42 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>دستیار نبرد اعداد صحیح</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- font-family:Tahoma,Arial;
- background:#eef2f7;
- color:#172033;
- margin:0;
- padding:15px;
-}
-
-.container{
- max-width:650px;
- margin:auto;
- background:white;
- padding:20px;
- border-radius:18px;
- box-shadow:0 4px 18px #0001;
-}
-
-h1{
- text-align:center;
- color:#174ea6;
- font-size:23px;
-}
-
-label{
- display:block;
- margin:15px 0 7px;
- font-weight:bold;
-}
-
-select,button{
- width:100%;
- padding:13px;
- border-radius:10px;
- font-size:17px;
- border:1px solid #ccd3df;
-}
-
-button{
- border:0;
- cursor:pointer;
- font-weight:bold;
- margin-top:12px;
-}
-
-.show{background:#1769d2;color:white}
+body{font-family:Tahoma,Arial;background:#eef2f7;color:#172033;margin:0;padding:15px}
+.container{max-width:680px;margin:auto;background:#fff;padding:20px;border-radius:18px;box-shadow:0 4px 18px #0001}
+h1{text-align:center;color:#174ea6;font-size:23px}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+select,button{width:100%;padding:13px;border-radius:10px;font-size:16px;border:1px solid #ccd3df}
+button{border:0;cursor:pointer;font-weight:bold;margin-top:12px}
+.tabs{display:flex;gap:8px}
+.tabs button{background:#e8edf5;color:#172033}
+.tabs button.active,.show{background:#1769d2;color:white}
 .answer{background:#16834b;color:white}
 .reset{background:#e8edf5;color:#222}
-
-.panel{
- background:#f2f6fc;
- padding:17px;
- margin-top:18px;
- border-radius:12px;
- text-align:center;
-}
-
-.question{
- font-size:25px;
- direction:ltr;
- font-weight:bold;
- margin:18px 0;
- overflow-wrap:anywhere;
-}
-
-.result{
- font-size:28px;
- color:#087a42;
- font-weight:bold;
- direction:ltr;
- margin:15px 0;
-}
-
-.message{
- font-size:14px;
- color:#687386;
-}
+.panel{background:#f2f6fc;padding:17px;margin-top:18px;border-radius:12px;text-align:center}
+.question{font-size:22px;direction:ltr;font-weight:bold;margin:18px 0;overflow-wrap:anywhere;line-height:1.9}
+.question.fa{direction:rtl;font-size:18px;text-align:right}
+.result{font-size:25px;color:#087a42;font-weight:bold;margin:15px 0;line-height:1.8;overflow-wrap:anywhere}
+.message,.note{font-size:14px;color:#687386;line-height:1.8}
+.hidden{display:none!important}
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <h1>دستیار نبرد اعداد صحیح</h1>
+
+<div class="tabs">
+<button id="mainTab" class="active" onclick="setMode('main')">مرحله اصلی</button>
+<button id="finalTab" onclick="setMode('final')">مرحله نهایی</button>
+</div>
+
+<section id="mainSection">
 
 <label>سطح کارت</label>
 <select id="level">
@@ -114,476 +58,580 @@ button{
 <option value="6">۶</option>
 </select>
 
+</section>
+
+<section id="finalSection" class="hidden">
+
+<label>شماره کارت نهایی</label>
+<select id="finalCard"></select>
+
+<label>عدد تاس مرحله نهایی</label>
+<select id="finalDice">
+<option value="1">۱</option>
+<option value="2">۲</option>
+<option value="3">۳</option>
+<option value="4">۴</option>
+<option value="5">۵</option>
+<option value="6">۶</option>
+</select>
+
+<div class="note">
+در مرحله نهایی، مقدار تک‌تک عددهای سؤال به‌اندازه عدد تاس افزایش پیدا می‌کند.
+</div>
+
+</section>
+
 <button class="show" onclick="showQuestion()">نمایش سؤال</button>
 <button class="answer" onclick="showAnswer()">نمایش پاسخ</button>
 <button class="reset" onclick="resetAll()">شروع دوباره</button>
 
 <div class="panel">
-
 <div id="cardTitle">هنوز کارتی انتخاب نشده است</div>
-
 <div class="question" id="question"></div>
-
 <div class="result" id="result"></div>
-
-<div class="message" id="message">
-ابتدا سطح، شماره کارت و عدد تاس را انتخاب کن.
+<div class="message" id="message">ابتدا نوع مرحله و کارت را انتخاب کن.</div>
 </div>
 
-</div>
 </div>
 
 <script>
 
-// بانک ۹۰ سؤال
+const questions={
 
-const questions = {
-
-easy: [
-"8+(-3)",
-"(-9)+4",
-"(-7)+(-4)",
-"5-12",
-"6-(-3)",
-"(-3)-0",
-"(-3)-(-8)",
-"10+(-2)",
-"4+(-10)",
-"(-9)+9",
-"2*(-6)",
-"(-3)*4",
-"(-2)*0",
-"(-3)+18",
-"(-24)*(-6)",
-"0-(-4)",
-"3+(-10)",
-"12-7",
-"0*(-3)",
-"(-7)+28",
-"(-8)+(-1)",
-"(-4)-(-14)",
-"5+(-20)",
-"(-6)*(-2)",
-"15*(-3)",
-"(-18)*6",
-"(-11)+16",
-"7-(-9)",
-"(-5)*3",
-"(-20)*(-4)"
+easy:[
+"8+(-3)","(-9)+4","(-7)+(-4)","5-12","6-(-3)",
+"(-3)-0","(-3)-(-8)","10+(-2)","4+(-10)","(-9)+9",
+"2*(-6)","(-3)*4","(-2)*0","(-3)+18","(-24)*(-6)",
+"0-(-4)","3+(-10)","12-7","0*(-3)","(-7)+28",
+"(-8)+(-1)","(-4)-(-14)","5+(-20)","(-6)*(-2)","15*(-3)",
+"(-18)*6","(-11)+16","7-(-9)","(-5)*3","(-20)*(-4)"
 ],
 
-medium: [
-"5+4*(-3)",
-"4-(-5)+6",
-"8-(-3)*(-5)",
-"9+(-4)+24",
-"(-8)-5+(-12)",
-"4*3-7",
-"3*(2+(-4))",
-"11+3+(-18)",
-"((-2)-3)-(-11)",
-"3*(-5)*(-2)",
-"(10-7)*(-2)",
-"(-2)*(-8)+3",
-"2*(-4)+(-9)",
-"(-3+5)-(-20)",
-"9-(-3)+(-10)",
-"25+3*(-7)",
-"(-6)-8+(-3)",
-"2*3+(-4)*5",
-"(-6)+36+(-24)",
-"(-2)*(6+(-8))",
-"(-5+3)*(-2)",
-"(-2)+(-3)+27",
-"(-6)*2-(-10)",
-"(-5)-2*(-7)",
-"(-2)*3*(-6)",
-"4-13+(-8)",
-"(-9)+(-7)-10",
-"18+(-3)+12",
-"(-4)*5+30",
-"36+(-6)-(-8)"
+medium:[
+"5+4*(-3)","4-(-5)+6","8-(-3)*(-5)","9+(-4)+24",
+"(-8)-5+(-12)","4*3-7","3*(2+(-4))","11+3+(-18)",
+"((-2)-3)-(-11)","3*(-5)*(-2)","(10-7)*(-2)",
+"(-2)*(-8)+3","2*(-4)+(-9)","(-3+5)-(-20)",
+"9-(-3)+(-10)","25+3*(-7)","(-6)-8+(-3)",
+"2*3+(-4)*5","(-6)+36+(-24)","(-2)*(6+(-8))",
+"(-5+3)*(-2)","(-2)+(-3)+27","(-6)*2-(-10)",
+"(-5)-2*(-7)","(-2)*3*(-6)","4-13+(-8)",
+"(-9)+(-7)-10","18+(-3)+12","(-4)*5+30","36+(-6)-(-8)"
 ],
 
-hard: [
-"(-5)-(-3)*4+(-18)",
-"(8-3)*(6+(-4))",
-"(-7)*2-(-4)+36",
-"13+((-2)-8)*2",
-"7*3-((-5)*(-4))",
-"(9-4)*(-3)-26",
-"7*5-(-4)*(-6)",
-"9+(4*3)*(-6)",
-"((-2)*3+5-4)*3",
-"8-0*(9+(-36))",
-"((-3)*4-5)-(-10)",
-"3+(4*3+(-8))",
-"20+(0-7)*(-3)",
-"(-3)*5+8*(-4)",
-"10-((-3)*2-4)+12",
-"((-4)*3+5-2)*(-2)",
-"(8*4-12)+12-0",
-"(-6+13)-(-3)*(-7)",
-"0*3+7+(-84)",
-"9+(-4)+((-6)-(-18))",
-"(100-25*2)*5",
-"(200-14*5)*10",
-"((-3)*2-4)*(-3)",
-"(0+2-5)*(9-4)",
-"7-((-4)*5)+(-10)",
-"(-4)+34+(-7)*6",
-"((12-4)-8)*3+(-25)",
-"((-3)*4-2)-(9+(-8))",
-"3+(0-2-4)*(-6)",
-"(-9)-(4*3-6)+72"
+hard:[
+"(-5)-(-3)*4+(-18)","(8-3)*(6+(-4))",
+"(-7)*2-(-4)+36","13+((-2)-8)*2",
+"7*3-((-5)*(-4))","(9-4)*(-3)-26",
+"7*5-(-4)*(-6)","9+(4*3)*(-6)",
+"((-2)*3+5-4)*3","8-0*(9+(-36))",
+"((-3)*4-5)-(-10)","3+(4*3+(-8))",
+"20+(0-7)*(-3)","(-3)*5+8*(-4)",
+"10-((-3)*2-4)+12","((-4)*3+5-2)*(-2)",
+"(8*4-12)+12-0","(-6+13)-(-3)*(-7)",
+"0*3+7+(-84)","9+(-4)+((-6)-(-18))",
+"(100-25*2)*5","(200-14*5)*10",
+"((-3)*2-4)*(-3)","(0+2-5)*(9-4)",
+"7-((-4)*5)+(-10)","(-4)+34+(-7)*6",
+"((12-4)-8)*3+(-25)","((-3)*4-2)-(9+(-8))",
+"3+(0-2-4)*(-6)","(-9)-(4*3-6)+72"
 ]
 
 };
 
+// عبارت‌های پیشنهادی مرحله نهایی
+const finalExpressions=[
 
-// ساخت منوی شماره کارت
+"(-18)+7*(-3)",
+"36+(-6)+4*(-5)",
+"(-8)*(5+(-9))-12",
+"24-((-3)*6)+(-7)",
+"((-14)+8)*(-2)",
+"(-45)+5-(-13)",
+"7*((-4)+9)-50",
+"(-6)*(-7)+18-3",
+"80+(-10)+(-4)*6",
+"(15-(-5))*(-4)",
+"(-9)*3+2*(-8)",
+"(-72)+(-8)-5*4",
+"6*((-3)-5)+40",
+"(-25)+4*(3-8)",
+"((-7)*6)-((-9)*2)",
+"100+(-5)+3*8",
+"(-4)*(12-17)-9",
+"(-56)+7+(-3)*(-6)",
+"18-((-4)*5)-39",
+"((-2)*9)+(48-(-6))",
+"(-3)*(8+(-12))+5",
+"64+(-8)-((-2)*7)",
+"((-15)+3)*4-(-10)",
+"5*((-6)+2)-3*(-7)",
+"(-90)+10+6*(-4)",
+"(20-35)*(-3)+11",
+"(-5)*((-8)+3)-16",
+"72+(-9)+((-6)*4)",
+"3*(14-20)-((-8)*2)",
+"((-36)*6)*((-2)-5)"
 
-const cardSelect = document.getElementById("card");
+];
 
-function fillCards(){
+// سؤال‌های متنی پیشنهادی مرحله نهایی
+const finalWordCards=[
 
- cardSelect.innerHTML="";
+{
+q:d=>`دمای هوا ${-6+d} درجه بود و سپس ${9+d} درجه کاهش یافت. دمای جدید چند درجه است؟`,
+a:d=>`${-15} درجه`
+},
 
- for(let i=1;i<=30;i++){
+{
+q:d=>`زیردریایی در عمق ${-24+d} متری بود و ${17+d} متر بالا آمد. اکنون در چه موقعیتی است؟`,
+a:d=>`${-7+2*d} متر نسبت به سطح دریا`
+},
 
-  let option=document.createElement("option");
+{
+q:d=>`حساب بانکی ${-150+d} هزار تومان موجودی منفی داشت. ${220+d} هزار تومان واریز شد. موجودی جدید چقدر است؟`,
+a:d=>`${70+2*d} هزار تومان موجودی`
+},
 
-  option.value=i-1;
-  option.textContent=i;
+{
+q:d=>`آسانسور به طبقه ${-3+d} رسید. شماره طبقه آن را مشخص کنید.`,
+a:d=>`طبقه ${-3+d}`
+},
 
-  cardSelect.appendChild(option);
- }
+{
+q:d=>`دمای صبح ${-4+d} درجه و دمای ظهر ${7+d} درجه بود. دما چند درجه افزایش یافت؟`,
+a:d=>`۱۱ درجه`
+},
+
+{
+q:d=>`کوهنورد در موقعیت ${-180+d} متری نسبت به نقطه مرجع بود و ${250+d} متر بالا رفت. موقعیت جدید او چیست؟`,
+a:d=>`${70+2*d} متر بالاتر از نقطه مرجع`
+},
+
+{
+q:d=>`بازیکنی ${12+d} امتیاز از دست داد و سپس ${19+d} امتیاز گرفت. تغییر خالص امتیاز چقدر است؟`,
+a:d=>`۷ امتیاز افزایش`
+},
+
+{
+q:d=>`دمای فریزر ${-18+d} درجه است. اگر ${6+d} درجه گرم‌تر شود، دمای جدید چند درجه می‌شود؟`,
+a:d=>`${-12+2*d} درجه`
+},
+
+{
+q:d=>`شناگر در عمق ${-5+d} متر است؛ ${3+d} متر پایین می‌رود و سپس ${6+d} متر بالا می‌آید. موقعیت نهایی او کجاست؟`,
+a:d=>`${-2+d} متر`
+},
+
+{
+q:d=>`فروشگاهی هر روز ${8+d} هزار تومان زیان می‌کند. زیان آن در ${5+d} روز چقدر است؟`,
+a:d=>`${-(8+d)*(5+d)} هزار تومان`
+},
+
+{
+q:d=>`عدد صحیحی را بیابید که اگر ${7+d} واحد از آن کم کنیم، حاصل ${-12+d} شود.`,
+a:d=>`${-5+2*d}`
+},
+
+{
+q:d=>`حاصل جمع دو عدد صحیح ${-8+d} و ${13+d} را به دست آورید.`,
+a:d=>`${5+2*d}`
+},
+
+{
+q:d=>`دو عدد صحیح قرینه‌اند. اگر یکی از آن‌ها ${-27+d} باشد، عدد دیگر چیست؟`,
+a:d=>`${27-d}`
+},
+
+{
+q:d=>`حاصل‌ضرب دو عدد صحیح ${-6+d} و ${8+d} را محاسبه کنید.`,
+a:d=>`${(-6+d)*(8+d)}`
+},
+
+{
+q:d=>`حاصل عبارت (${4+d}) × (${5+d}) − (${3+d}) را محاسبه کنید.`,
+a:d=>`${(4+d)*(5+d)-(3+d)}`
+},
+
+{
+q:d=>`دو برابر عددی، ${9+d} واحد کمتر از عدد ${-5+d} است. آن عدد را بیابید.`,
+a:d=>`۷-`
+},
+
+{
+q:d=>`اگر a × (${-(6+d)}) برابر ${-(6+d)*(7+d)} باشد، مقدار a را پیدا کنید.`,
+a:d=>`${7+d}`
+},
+
+{
+q:d=>`حاصل عبارت (${2+d}) × [x + (${-(3+d)})] برابر ${5+d} × (${2+d}) است. مقدار x را بیابید.`,
+a:d=>`${8+2*d}`
+},
+
+{
+q:d=>`چهار عدد صحیح متفاوت با مجموع صفر بنویسید که دو عدد آن منفی باشند.`,
+a:d=>`${-(3+d)} ، ${-(1+d)} ، ${1+d} و ${3+d}`
+},
+
+{
+q:d=>`مسیر از سطح دریا آغاز می‌شود: ${12+d} متر پایین می‌رویم، ${9+d} متر بالا می‌آییم و سپس ${5+d} متر پایین می‌رویم. موقعیت نهایی را حساب کنید.`,
+a:d=>`${-8-d} متر نسبت به سطح دریا`
 }
 
-fillCards();
+];
 
-
-// تغییر اعداد بر اساس عدد تاس
-// عدد اول: منهای تاس
-// عدد دوم: به علاوه تاس
-// عدد سوم: منهای تاس
-// عدد چهارم: به علاوه تاس
-
-function changeNumbers(expression,dice){
-
- const tokens=expression.match(/\d+|[()+*-]/g);
-
- const prepared=[];
-
- let expectingValue=true;
-
- for(let i=0;i<tokens.length;i++){
-
-  let token=tokens[i];
-
-  if(token==="-" && expectingValue){
-
-   if(i+1<tokens.length && /^\d+$/.test(tokens[i+1])){
-
-    prepared.push(-Number(tokens[i+1]));
-
-    i++;
-
-    expectingValue=false;
-
-   }else{
-
-    prepared.push(token);
-   }
-
-  }
-
-  else if(/^\d+$/.test(token)){
-
-   prepared.push(Number(token));
-
-   expectingValue=false;
-
-  }
-
-  else{
-
-   prepared.push(token);
-
-   if(
-    token==="+" ||
-    token==="-" ||
-    token==="*" ||
-    token==="("
-   ){
-
-    expectingValue=true;
-
-   }else if(token===")"){
-
-    expectingValue=false;
-   }
-  }
- }
-
- let count=0;
-
- return prepared.map(item=>{
-
-  if(typeof item==="number"){
-
-   let changed;
-
-   if(count%2===0){
-
-    changed=item-dice;
-
-   }else{
-
-    changed=item+dice;
-   }
-
-   count++;
-
-   return "("+changed+")";
-  }
-
-  return item;
-
- }).join("");
-}
-
-
-// محاسبه عبارت ریاضی
-
-function calculate(expression){
-
- const tokens=expression.match(/\d+|[()+*-]/g);
-
- if(!tokens || tokens.length===0){
-
-  throw Error("عبارت خالی یا نامعتبر است");
- }
-
- let position=0;
-
-
- // تشخیص عدد و پرانتز و علامت منفی
-
- function primary(){
-
-  let token=tokens[position++];
-
-  if(token==="-"){
-
-   return -primary();
-  }
-
-  if(token==="+"){
-
-   return primary();
-  }
-
-  if(token==="("){
-
-   let value=addSub();
-
-   if(tokens[position]!==")"){
-
-    throw Error("پرانتز نامعتبر");
-   }
-
-   position++;
-
-   return value;
-  }
-
-  if(!/^\d+$/.test(token)){
-
-   throw Error("عدد نامعتبر");
-  }
-
-  return Number(token);
- }
-
-
- // انجام ضرب
-
- function multiply(){
-
-  let value=primary();
-
-  while(tokens[position]==="*"){
-
-   position++;
-
-   value*=primary();
-  }
-
-  return value;
- }
-
-
- // انجام جمع و تفریق
-
- function addSub(){
-
-  let value=multiply();
-
-  while(
-   tokens[position]==="+" ||
-   tokens[position]==="-"
-  ){
-
-   let op=tokens[position++];
-
-   let next=multiply();
-
-   if(op==="+"){
-
-    value+=next;
-
-   }else{
-
-    value-=next;
-   }
-  }
-
-  return value;
- }
-
-
- const answer=addSub();
-
- if(
-  position!==tokens.length ||
-  !Number.isSafeInteger(answer)
- ){
-
-  throw Error("عبارت قابل محاسبه نیست");
- }
-
- return answer;
-}
-
-
-// متغیرهای سؤال و پاسخ
-
-let currentExpression="";
+let mode="main";
 let currentAnswer=null;
+let currentTextAnswer="";
+let currentIsText=false;
 
+const cardSelect=document.getElementById("card");
+const finalSelect=document.getElementById("finalCard");
 
-// نمایش سؤال تغییر یافته
+function fillSelect(el,n){
+el.innerHTML="";
+for(let i=1;i<=n;i++){
+const o=document.createElement("option");
+o.value=i-1;
+o.textContent=i;
+el.appendChild(o);
+}
+}
+
+fillSelect(cardSelect,30);
+fillSelect(finalSelect,50);
+
+function toFa(value){
+return String(value)
+.replace(/-/g,"−")
+.replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+function setMode(m){
+mode=m;
+
+document.getElementById("mainSection").classList.toggle("hidden",m!=="main");
+document.getElementById("finalSection").classList.toggle("hidden",m!=="final");
+
+document.getElementById("mainTab").classList.toggle("active",m==="main");
+document.getElementById("finalTab").classList.toggle("active",m==="final");
+
+resetAll();
+}
+
+function tokenize(s){
+const c=s.replace(/\s/g,"").replace(/×/g,"*").replace(/÷/g,"/");
+const t=c.match(/\d+|[()+*/-]/g);
+
+if(!t||t.join("")!==c){
+throw Error("عبارت نامعتبر است");
+}
+
+return t;
+}
+
+function calculate(s){
+
+const t=tokenize(s);
+let p=0;
+
+function primary(){
+
+const x=t[p++];
+
+if(x==="-")return-primary();
+if(x==="+")return primary();
+
+if(x==="("){
+const v=add();
+
+if(t[p]!==")"){
+throw Error("پرانتز نامعتبر است");
+}
+
+p++;
+return v;
+}
+
+if(x===undefined||!/^[0-9]+$/.test(x)){
+throw Error("عدد نامعتبر است");
+}
+
+return Number(x);
+}
+
+function mul(){
+
+let v=primary();
+
+while(t[p]==="*"||t[p]==="/"){
+
+const op=t[p++];
+const n=primary();
+
+if(op==="*"){
+v*=n;
+}else{
+if(n===0){
+throw Error("تقسیم بر صفر مجاز نیست");
+}
+v/=n;
+}
+
+}
+
+return v;
+}
+
+function add(){
+
+let v=mul();
+
+while(t[p]==="+"||t[p]==="-"){
+
+const op=t[p++];
+const n=mul();
+
+v=op==="+"?v+n:v-n;
+
+}
+
+return v;
+}
+
+const a=add();
+
+if(p!==t.length||!Number.isFinite(a)){
+throw Error("عبارت قابل محاسبه نیست");
+}
+
+return Number.isInteger(a)?a:Number(a.toFixed(8));
+}
+
+// قانون مرحله اصلی: یکی در میان کم و زیاد شدن اعداد
+function changeNumbers(s,d){
+
+const t=tokenize(s);
+const out=[];
+
+let expect=true;
+let n=0;
+
+for(let i=0;i<t.length;i++){
+
+const x=t[i];
+
+if((x==="-"||x==="+")&&expect&&/^\d+$/.test(t[i+1]||"")){
+
+const v=(x==="-"?-1:1)*Number(t[++i]);
+
+out.push("("+(n%2===0?v-d:v+d)+")");
+
+n++;
+expect=false;
+
+}else if(/^\d+$/.test(x)){
+
+const v=Number(x);
+
+out.push("("+(n%2===0?v-d:v+d)+")");
+
+n++;
+expect=false;
+
+}else{
+
+out.push(x);
+
+expect=["(","+","-","*","/"].includes(x);
+
+if(x===")")expect=false;
+
+}
+
+}
+
+return out.join("");
+}
+
+// قانون مرحله نهایی: افزایش همه عددها به اندازه تاس
+function increaseAllNumbers(s,d){
+
+const t=tokenize(s);
+const out=[];
+
+let expect=true;
+
+for(let i=0;i<t.length;i++){
+
+const x=t[i];
+
+if((x==="-"||x==="+")&&expect&&/^\d+$/.test(t[i+1]||"")){
+
+const sign=x==="-"?-1:1;
+const v=sign*Number(t[++i]);
+
+out.push("("+(v+d)+")");
+
+expect=false;
+
+}else if(/^\d+$/.test(x)){
+
+out.push("("+(Number(x)+d)+")");
+
+expect=false;
+
+}else{
+
+out.push(x);
+
+expect=["(","+","-","*","/"].includes(x);
+
+if(x===")")expect=false;
+
+}
+
+}
+
+return out.join("");
+}
 
 function showQuestion(){
 
- const level=document.getElementById("level").value;
+clearDisplay();
 
- const card=Number(cardSelect.value);
+try{
 
- const dice=Number(document.getElementById("dice").value);
+if(mode==="main"){
 
- const original=questions[level][card];
+const level=document.getElementById("level").value;
+const index=Number(cardSelect.value);
+const dice=Number(document.getElementById("dice").value);
 
- if(!original){
+const original=questions[level][index];
 
-  document.getElementById("message").textContent=
-  "شماره کارت معتبر نیست.";
-
-  return;
- }
-
- currentExpression=changeNumbers(original,dice);
-
- document.getElementById("cardTitle").textContent=
- "کارت شماره "+(card+1);
-
- document.getElementById("question").textContent=
- currentExpression+" =";
-
- document.getElementById("result").textContent="";
-
- try{
-
-  currentAnswer=calculate(currentExpression);
-
-  document.getElementById("message").textContent=
-  "سؤال آماده است. بازیکن پاسخ را محاسبه کند.";
-
- }catch(error){
-
-  currentAnswer=null;
-
-  document.getElementById("message").textContent=
-  "خطا در محاسبه عبارت.";
- }
+if(!original){
+throw Error("سؤال کارت پیدا نشد");
 }
 
+const expression=changeNumbers(original,dice);
 
-// نمایش پاسخ صحیح
+currentAnswer=calculate(expression);
+
+const name=
+level==="easy"?"آسان":
+level==="medium"?"متوسط":"سخت";
+
+document.getElementById("cardTitle").textContent=
+`مرحله اصلی | ${name} | کارت ${index+1} | تاس ${toFa(dice)}`;
+
+document.getElementById("question").className="question";
+document.getElementById("question").textContent=expression+" =";
+
+}else{
+
+const i=Number(finalSelect.value);
+const dice=Number(document.getElementById("finalDice").value);
+
+document.getElementById("cardTitle").textContent=
+`مرحله نهایی | کارت ${i+1} | تاس ${toFa(dice)}`;
+
+if(i<30){
+
+const expression=increaseAllNumbers(finalExpressions[i],dice);
+
+currentAnswer=calculate(expression);
+
+if(!Number.isInteger(currentAnswer)){
+throw Error("پاسخ این سؤال عدد صحیح نیست؛ کارت باید اصلاح شود.");
+}
+
+document.getElementById("question").className="question";
+document.getElementById("question").textContent=expression+" =";
+
+}else{
+
+currentIsText=true;
+
+const item=finalWordCards[i-30];
+
+document.getElementById("question").className="question fa";
+document.getElementById("question").textContent=item.q(dice);
+
+currentTextAnswer=item.a(dice);
+
+}
+
+}
+
+document.getElementById("message").textContent=
+"سؤال آماده است. برای دیدن پاسخ، دکمه نمایش پاسخ را بزن.";
+
+}catch(e){
+
+currentAnswer=null;
+currentTextAnswer="";
+currentIsText=false;
+
+document.getElementById("message").textContent="خطا: "+e.message;
+
+}
+
+}
 
 function showAnswer(){
 
- if(currentAnswer===null){
+if(currentAnswer===null&&!currentIsText){
 
-  document.getElementById("message").textContent=
-  "ابتدا یک سؤال معتبر نمایش بده.";
+document.getElementById("message").textContent=
+"ابتدا یک سؤال معتبر نمایش بده.";
 
-  return;
- }
+return;
 
- document.getElementById("result").textContent=
- currentAnswer;
-
- document.getElementById("message").textContent=
- "پاسخ صحیح";
 }
 
+document.getElementById("result").textContent=
+currentIsText?currentTextAnswer:toFa(currentAnswer);
 
-// پاک کردن سؤال و پاسخ قبلی
+document.getElementById("message").textContent="پاسخ کارت";
+
+}
+
+function clearDisplay(){
+
+currentAnswer=null;
+currentTextAnswer="";
+currentIsText=false;
+
+document.getElementById("cardTitle").textContent="در حال آماده‌سازی سؤال...";
+document.getElementById("question").textContent="";
+document.getElementById("question").className="question";
+document.getElementById("result").textContent="";
+document.getElementById("message").textContent="";
+
+}
 
 function resetAll(){
 
- document.getElementById("question").textContent="";
+currentAnswer=null;
+currentTextAnswer="";
+currentIsText=false;
 
- document.getElementById("result").textContent="";
+document.getElementById("cardTitle").textContent="هنوز کارتی انتخاب نشده است";
+document.getElementById("question").textContent="";
+document.getElementById("question").className="question";
+document.getElementById("result").textContent="";
+document.getElementById("message").textContent=
+"ابتدا نوع مرحله و کارت را انتخاب کن.";
 
- document.getElementById("cardTitle").textContent=
- "هنوز کارتی انتخاب نشده است";
-
- document.getElementById("message").textContent=
- "ابتدا سطح، شماره کارت و عدد تاس را انتخاب کن.";
-
- currentExpression="";
-
- currentAnswer=null;
 }
 
-
-// پاک کردن سؤال هنگام تغییر سطح
-
-document.getElementById("level").addEventListener(
- "change",
- resetAll
-);
-
-
-// پاک کردن سؤال هنگام تغییر شماره کارت
-
-cardSelect.addEventListener(
- "change",
- resetAll
-);
-
-
-// پاک کردن سؤال هنگام تغییر عدد تاس
-
-document.getElementById("dice").addEventListener(
- "change",
- resetAll
-);
+document.getElementById("level").addEventListener("change",resetAll);
+cardSelect.addEventListener("change",resetAll);
+finalSelect.addEventListener("change",resetAll);
+document.getElementById("dice").addEventListener("change",resetAll);
+document.getElementById("finalDice").addEventListener("change",resetAll);
 
 </script>
-
 </body>
 </html>
